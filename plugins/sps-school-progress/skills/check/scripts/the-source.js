@@ -57,7 +57,7 @@
         percent: c.percent,
         recentScores: c.assignments
           .filter((a) => a.percent != null && !a.missing)
-          .map((a) => ({ date: a.due, percent: a.percent })),
+          .map((a) => ({ date: a.due, item: a.name, percent: a.percent })),
       })),
       ...flags,
       teacherComments: term ? parseTeacherComments(parseHtml(commentsHtml)) : [],

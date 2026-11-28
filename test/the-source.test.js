@@ -74,9 +74,21 @@ describe('the-source.js: assignments', () => {
     const item = assignment({ name: 'Item 1', due: '2026-10-05', entered: '2026-10-06', percent: 95 });
     item.scorepercent = 10; // a decoy at the top level
     const { result } = await check([course('Course A', 90, { assignments: [item] })]);
-    expect(result.courses[0].recentScores).toEqual([{ date: '2026-10-05', percent: 95 }]);
+    expect(result.courses[0].recentScores).toEqual([{ date: '2026-10-05', item: 'Item 1', percent: 95 }]);
     expect(rules(result.brightSpots)).toEqual(['high-score']);
     expect(rules(result.redFlags)).toEqual([]);
+  });
+
+  it('names each score, including ones too ordinary to flag', async () => {
+    const items = [
+      assignment({ name: 'Test 1', due: '2026-10-05', entered: '2026-10-06', percent: 80 }),
+      assignment({ name: 'Item 2', due: '2026-10-07', entered: '2026-10-08', percent: 75 }),
+    ];
+    const { result } = await check([course('Course A', 90, { assignments: items })]);
+    expect(result.courses[0].recentScores).toEqual([
+      { date: '2026-10-05', item: 'Test 1', percent: 80 },
+      { date: '2026-10-07', item: 'Item 2', percent: 75 },
+    ]);
   });
 
   it('flags a missing item from any date this term', async () => {
